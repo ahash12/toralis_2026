@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toralis Labs</title>
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="loader-spikes.webp"><link rel="preload" as="image" href="loader-light.webp"><link rel="preload" as="image" href="loader-text.webp"><link rel="preload" as="image" href="operating-room.webp">
+<link id="fonts" rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Inter:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="loader" aria-hidden="true"><div class="lockup"><img class="light" src="loader-light.webp" alt=""><img class="spikes" src="loader-spikes.webp" alt=""><img class="word" src="loader-text.webp" alt=""></div></div>
+<script>
+// Loading screen: the light behind the spikes flashes until the landing photo and fonts are in, then the site opens.
+// The 3D body keeps loading behind the landing photo (see the end of landing.js).
+(() => {
+  const root = document.documentElement, loader = document.querySelector('.loader'), wait = ms => new Promise(r => setTimeout(r, ms)); root.classList.add('loading');
+  const ready = src => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); };
+  const css = document.getElementById('fonts'), sheet = new Promise(r => { if (css.sheet && css.media === 'all') r(); css.addEventListener('load', r); css.addEventListener('error', r); });
+  const fonts = sheet.then(() => Promise.all(['500 1em "Inter Tight"', '400 1em Inter', '500 1em Inter'].map(f => document.fonts.load(f)))).catch(() => {});
+  const logo = Promise.all([...loader.querySelectorAll('img')].map(i => i.decode().catch(() => {}))).then(() => { loader.classList.add('go'); return wait(1200); }); // two full flashes, 0.6s each (keep in step with "flash" in style.css)
+  const page = new Promise(r => addEventListener('DOMContentLoaded', r));
+  const body = new Promise(r => window.bodyReady = r); // only waited for when the browser reopens the page part-way down
+  Promise.race([Promise.all([logo, page, ready('operating-room.webp'), Promise.race([fonts, wait(1200)])]).then(() => scrollY > 80 && body), wait(8000)]).then(() => {
+    root.classList.remove('loading'); loader.classList.add('out'); setTimeout(() => loader.remove(), 600);
+  });
+})();
+</script>
+<header class="bar">
+  <a class="logo" href="#top" aria-label="Toralis Labs, home"><img src="toralis-labs-white.png" alt="" width="788" height="120"></a>
+  <nav id="menu" aria-label="Main">
+    <div class="group">
+      <button type="button" aria-expanded="false">Company<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.500 3 3 3-3"/></svg></button>
+      <div class="sub"><a href="#">About Us</a><a href="#">Posts</a></div>
+    </div>
+    <div class="group">
+      <button type="button" aria-expanded="false">Solutions<svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.500 3 3 3-3"/></svg></button>
+      <div class="sub"><a href="#">Clinical Applications</a><a href="#">Medtech Solutions</a></div>
+    </div>
+    <a href="#">Blog</a>
+    <a class="in-menu" href="#">Contact Us</a>
+  </nav>
+  <a class="contact" href="#">Contact Us<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"/></svg></a>
+  <button class="toggle" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false"><i></i><i></i></button>
+</header>
+
+<main class="track" id="top">
+  <div class="stage">
+    <img class="photo" src="operating-room.webp" alt="Two surgeons operating on a draped patient under surgical lights">
+    <img class="photo scan" src="operating-room-scan.webp" alt="">
+    <div class="shade"></div>
+    <div class="dim"></div>
+    <div class="white"></div>
+    <canvas aria-label="Translucent blue body with the aorta and its branches highlighted" role="img"></canvas>
+    <div class="beam"></div>
+
+    <section class="hero">
+      <p class="lead">Building a digital counterpart of every patient to explore treatments before they happen.</p>
+      <h1>Intelligence for<br>Personalised Surgery.</h1>
+    </section>
+
+    <section class="map" id="map">
+      <h2><span>Every patient is unique.</span><span>Every surgery should be too.</span></h2>
+      <div class="intro">
+        <p>Surgical approaches do not always accommodate the uniqueness of human anatomy.</p>
+        <p>We build digital twins from patient scans to help surgeons choose the right procedure and device for each individual.</p>
+      </div>
+      <div class="pins"></div>
+      <div class="card">
+        <h3>Device options that fit</h3>
+        <svg class="wave" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+        <div class="scale" aria-hidden="true"><i class="ring"></i><i class="knob"></i></div>
+        <p class="figure"><b>24</b><small>of 24</small></p>
+        <p class="state">For surgeon review</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Scan to digital twin to everyone. The animation is in twin.js -->
+<section class="twin" id="how">
+  <div class="stage">
+    <canvas role="img" aria-label="A CT scan of an abdominal aortic aneurysm becomes a red 3D point cloud inside a digital body, which is then compared with thousands of others"></canvas>
+    <div class="tags" aria-hidden="true"></div>
+    <div class="spots" aria-hidden="true"></div>
+    <div class="step">
+      <h2>It starts with a scan you already do.</h2>
+      <p>A CT angiogram already shows the aorta, the aneurysm and the vessels around them.</p>
+    </div>
+    <div class="step">
+      <h2>Intelligence finds what matters.</h2>
+      <p>Our software outlines the aneurysm and the channel blood flows through, point by point.</p>
+    </div>
+    <div class="step">
+      <h2>The scan becomes a digital twin.</h2>
+      <p>Those outlines build a 3D model of the aneurysm, placed inside the patient’s own anatomy.</p>
+    </div>
+    <div class="step focus">
+      <h2>Our core focus areas.</h2>
+      <p>We want to bring the same approach, from a routine scan to a digital twin, to four conditions first.</p>
+      <ul class="areas"></ul>
+      <ul class="fields" aria-label="Specialties"></ul>
+    </div>
+    <div class="step">
+      <h2>One patient’s anatomy can shape the next device.</h2>
+      <p>We cross-compare each twin with thousands of others. Fast computation shows who a device fits, and what to change so it fits more people.</p>
+      <div class="tally">
+        <p class="count"><b>1</b><small>patient</small></p>
+        <ul><li>Fits today</li><li>Fits with a design change</li><li>Needs another option</li></ul>
+        <p class="note">Illustration using simulated patients.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="audience" id="audiences">
+  <h2>Who is this for?</h2>
+  <div class="paths">
+    <div>
+      <h3>Clinicians</h3>
+      <p>Review a patient’s anatomy, the path to the aorta and where a graft could seal.</p>
+      <a href="#">Review the workflow</a>
+    </div>
+    <div>
+      <h3>Medtech R&amp;D</h3>
+      <p>Study how often a particular combination of vessel shapes falls outside a proposed design’s limits.</p>
+      <a href="#">Explore device research</a>
+    </div>
+    <div>
+      <h3>Patients</h3>
+      <p>Learn what a scan can show and why the shape of your blood vessels matters.</p>
+      <a href="#">Read common questions</a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <a href="#top">Toralis Labs</a>
+  <span>All rights reserved 2026</span>
+  <a href="mailto:hello@toralislabs.com">hello@toralislabs.com</a>
+</footer>
+<script src="landing.js"></script>
+<script src="twin.js"></script>
+</body>
+</html>
